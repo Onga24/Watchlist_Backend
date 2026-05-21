@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+provider = "prisma-client-js"
+previewFeatures = ["schemaEngineDriverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User{
+  id    String @id @default(uuid())
+  name  String
+  email String @unique
+  password String
+  Watchlist Watchlist[]
+
+  movie Movie[] @relation("MovieCreator")
+  createdAt DateTime @default(now())
+}
+ 
+model Movie{
+id String @id @default(uuid())
+title String
+overview String?
+generes String[] @default([])
+releaseYear Int
+runtime Int
+postUrl String?
+Createdby String
+watchlist Watchlist[]
+CreatedAt DateTime @default(now())
+
+
+creator User @relation("MovieCreator",fields: [Createdby], references: [id], onDelete: Cascade)
+}
+
+
+model Watchlist{
+  id String @id @default(uuid())
+  UserId String
+  movieId String 
+  status WatchlistStatus @default(PLANNED)
+  rating Int?
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+// Creating a relation between the tables
+user User @relation(fields: [UserId], references: [id], onDelete: Cascade)
+movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+enum WatchlistStatus {
+  PLANNED
+  WATCHING
+  COMPLETED
+  DROPPED
+}
